@@ -1,6 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { shrinkImage } from '../lib/image'
 import { apiFetch } from './client'
+import { useRefreshAll } from './refresh'
 import type { Sale } from './sales'
 
 export type ItemCategory = 'furniture' | 'cards' | 'watch' | 'other'
@@ -125,19 +126,8 @@ export function useItem(id: number) {
   })
 }
 
-/** Après toute modification : les listes, les fiches et les lots sont rechargés. */
-function useRefresh() {
-  const queryClient = useQueryClient()
-  return () =>
-    Promise.all(
-      ['items', 'lots', 'sales', 'expenses'].map((key) =>
-        queryClient.invalidateQueries({ queryKey: [key] }),
-      ),
-    )
-}
-
 export function useCreateItem() {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (fields: Partial<ItemFields>) =>
       apiFetch<ItemDetail>('/items', json('POST', fields)),
@@ -146,7 +136,7 @@ export function useCreateItem() {
 }
 
 export function useUpdateItem(id: number) {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (changes: Partial<ItemFields>) =>
       apiFetch<ItemDetail>(`/items/${id}`, json('PATCH', changes)),
@@ -155,7 +145,7 @@ export function useUpdateItem(id: number) {
 }
 
 export function useCancelItem(id: number) {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (note: string) => apiFetch<ItemDetail>(`/items/${id}`, json('DELETE', { note })),
     onSuccess: refresh,
@@ -170,7 +160,7 @@ export async function uploadPhoto(itemId: number, file: File, kind: PhotoKind): 
 }
 
 export function useUploadPhotos(itemId: number) {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: async ({ files, kind }: { files: File[]; kind: PhotoKind }) => {
       // L'une après l'autre : l'ordre des photos reste celui de la sélection.
@@ -181,7 +171,7 @@ export function useUploadPhotos(itemId: number) {
 }
 
 export function useDeletePhoto(itemId: number) {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (photoId: number) =>
       apiFetch<void>(`/items/${itemId}/photos/${photoId}`, { method: 'DELETE' }),
@@ -193,7 +183,7 @@ export type ExpenseInput = { type: ExpenseType; amount: number; date: string; no
 
 /** Frais d'une pièce, ou frais général quand `itemId` est null. */
 export function useAddExpense(itemId: number | null) {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (expense: ExpenseInput) =>
       apiFetch<Expense>(
@@ -205,7 +195,7 @@ export function useAddExpense(itemId: number | null) {
 }
 
 export function useDeleteExpense() {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (expenseId: number) =>
       apiFetch<void>(`/expenses/${expenseId}`, { method: 'DELETE' }),

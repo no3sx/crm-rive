@@ -3,11 +3,22 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.core.config import PLACEHOLDER_PASSWORD, get_config
 from app.core.db import SessionLocal
-from app.routers import auth, expenses, items, lots, sales, uploads
+from app.routers import (
+    auth,
+    dashboard,
+    expenses,
+    items,
+    lots,
+    other_revenues,
+    sales,
+    settings,
+    uploads,
+)
 from app.services.accounts import sync_admin_user
 from app.services.errors import ConflictError, InvalidError, NotFoundError, ServiceError
 
@@ -34,6 +45,9 @@ for router in (
     lots.router,
     expenses.router,
     sales.router,
+    dashboard.router,
+    other_revenues.router,
+    settings.router,
     uploads.router,
 ):
     app.include_router(router)
@@ -50,6 +64,23 @@ def service_error_handler(_: Request, error: ServiceError) -> JSONResponse:
     """Erreurs métier des services : le message est affiché tel quel à l'utilisateur."""
     code = _ERROR_STATUS.get(type(error), status.HTTP_400_BAD_REQUEST)
     return JSONResponse(status_code=code, content={"detail": str(error)})
+
+
+@app.exception_handler(RequestValidationError)
+def validation_error_handler(_: Request, error: RequestValidationError) -> JSONResponse:
+    """Données refusées par un schéma : une phrase lisible dans `detail`, le reste dans `errors`."""
+    first = error.errors()[0]
+    message = str(first.get("msg", ""))
+    if first.get("type") == "value_error":
+        # Règle écrite dans nos schémas : le message est déjà en français.
+        detail = message.removeprefix("Value error, ")
+    else:
+        field = ".".join(str(part) for part in first.get("loc", ()) if part != "body")
+        detail = f"Valeur invalide pour le champ « {field} »."
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        content={"detail": detail, "errors": [str(item.get("msg", "")) for item in error.errors()]},
+    )
 
 
 @app.get("/health", tags=["technique"])

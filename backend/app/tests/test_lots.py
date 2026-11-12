@@ -74,7 +74,7 @@ def test_wrong_sum_message_shows_both_amounts(client: TestClient, auth_headers: 
 
     assert response.status_code == 422
     assert response.json()["detail"] == (
-        "La somme des prix des pièces (3 000,99 €) doit être égale au prix du lot (3 000,00 €)."
+        "La somme des prix des pièces (3 000,99 €) doit être égale au prix du lot (3 000 €)."
     )
 
 

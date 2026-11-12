@@ -2,11 +2,13 @@ import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { RequireAuth } from './components/RequireAuth'
 import { AddItemPage } from './pages/AddItemPage'
-import { HomePage } from './pages/HomePage'
+import { DashboardPage } from './pages/DashboardPage'
 import { ItemPage } from './pages/ItemPage'
 import { LoginPage } from './pages/LoginPage'
 import { LotPage } from './pages/LotPage'
 import { SalesPage } from './pages/SalesPage'
+import { ServicesPage } from './pages/ServicesPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { StockPage } from './pages/StockPage'
 
 export default function App() {
@@ -15,12 +17,14 @@ export default function App() {
       <Route path="/connexion" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
+          <Route index element={<DashboardPage />} />
           <Route path="stock" element={<StockPage />} />
           <Route path="stock/ajouter" element={<AddItemPage />} />
           <Route path="stock/:id" element={<ItemPage />} />
           <Route path="lots/:id" element={<LotPage />} />
           <Route path="ventes" element={<SalesPage />} />
+          <Route path="prestations" element={<ServicesPage />} />
+          <Route path="reglages" element={<SettingsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.models import Item, Lot
 from app.schemas.lots import LotCreate, LotPriceIn
 from app.services.errors import ConflictError, InvalidError, NotFoundError
+from app.services.formatting import euros
 from app.services.items import next_register_number
 
 _PURCHASE_FIELDS = (
@@ -29,17 +30,11 @@ def split_evenly(total: int, count: int) -> list[int]:
     return [share + 1 if index < remainder else share for index in range(count)]
 
 
-def _euros(cents: int) -> str:
-    """12345678 → « 123 456,78 € », pour les messages d'erreur."""
-    whole, rest = divmod(cents, 100)
-    return f"{whole:,}".replace(",", " ") + f",{rest:02d} €"
-
-
 def _check_sum(prices: list[int], total: int) -> None:
     if sum(prices) != total:
         raise InvalidError(
-            f"La somme des prix des pièces ({_euros(sum(prices))}) "
-            f"doit être égale au prix du lot ({_euros(total)})."
+            f"La somme des prix des pièces ({euros(sum(prices))}) "
+            f"doit être égale au prix du lot ({euros(total)})."
         )
 
 

@@ -1,6 +1,7 @@
 // Briques d'interface partagées : champs, boutons, messages.
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { keepAmountsTogether } from '../lib/text'
 
 export function Field({
   label,
@@ -49,7 +50,7 @@ export function ErrorText({ error }: { error: unknown }) {
   if (!error) return null
   return (
     <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-      {error instanceof Error ? error.message : String(error)}
+      {keepAmountsTogether(error instanceof Error ? error.message : String(error))}
     </p>
   )
 }

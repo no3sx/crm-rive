@@ -60,3 +60,12 @@ def ensure_settings(db: Session, user_id: int) -> Settings:
         db.add(settings)
         db.commit()
     return settings
+
+
+def update_settings(db: Session, user_id: int, values: dict[str, object]) -> Settings:
+    """Remplace les réglages. Les ventes déjà enregistrées gardent leurs taux figés."""
+    settings = ensure_settings(db, user_id)
+    for name, value in values.items():
+        setattr(settings, name, value)
+    db.commit()
+    return settings

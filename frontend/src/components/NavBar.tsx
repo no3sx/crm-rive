@@ -7,7 +7,7 @@ const DESTINATIONS: { to: string; label: string; active: (path: string) => boole
   {
     to: '/',
     label: 'Accueil',
-    active: (path) => path === '/',
+    active: (path) => path === '/' || path === '/prestations',
     glyph: <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" strokeLinejoin="round" />,
   },
   {

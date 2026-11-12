@@ -6,6 +6,7 @@ import pytest
 from app.models.settings import Settings
 from app.services.margin import (
     Rates,
+    break_even_price,
     compute_levies,
     compute_sale_margin,
     goods_rates,
@@ -236,3 +237,31 @@ def test_rates_are_immutable() -> None:
     with pytest.raises(AttributeError):
         RATES.social_bp = 0  # type: ignore[misc]
     assert replace(RATES, social_bp=930).total_bp == 1040
+
+
+# --- Prix point mort ---
+
+
+def test_break_even_price() -> None:
+    # 1 847,58 € : 247,58 € de prélèvements (13,4 %) et 1 600 € de revient, net = 0.
+    assert break_even_price(1_600_00, RATES) == 1_847_58
+    assert break_even_price(0, RATES) == 0
+    assert break_even_price(1_600_00, RATES, platform_fees=100_00, shipping_cost=50_00) == (
+        break_even_price(1_750_00, RATES)
+    )
+
+
+def test_break_even_price_is_the_smallest_price_with_a_non_negative_net() -> None:
+    for cost in (1, 99, 1_00, 333_33, 1_600_00, 12_345_67):
+        price = break_even_price(cost, RATES)
+        assert price is not None
+        at = compute_sale_margin(sale_price=price, purchase_price=cost, rates=RATES)
+        below = compute_sale_margin(sale_price=price - 1, purchase_price=cost, rates=RATES)
+        assert at.net >= 0, cost
+        assert below.net < 0, cost
+
+
+def test_no_break_even_price_when_levies_take_everything() -> None:
+    assert (
+        break_even_price(100_00, Rates(social_bp=9_000, income_tax_bp=1_000, training_bp=0)) is None
+    )

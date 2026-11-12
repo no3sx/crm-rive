@@ -59,7 +59,7 @@ class PurchaseSimulation:
     max_purchase_price: int | None
 
 
-def _round_div(numerator: int, denominator: int) -> int:
+def round_div(numerator: int, denominator: int) -> int:
     """Division entière arrondie au plus proche, la demie s'éloignant de zéro."""
     quotient, remainder = divmod(abs(numerator), denominator)
     if 2 * remainder >= denominator:
@@ -67,10 +67,10 @@ def _round_div(numerator: int, denominator: int) -> int:
     return quotient if numerator >= 0 else -quotient
 
 
-def _ratio_bp(numerator: int, denominator: int) -> int | None:
+def ratio_bp(numerator: int, denominator: int) -> int | None:
     if denominator <= 0:
         return None
-    return _round_div(numerator * BP_DIVISOR, denominator)
+    return round_div(numerator * BP_DIVISOR, denominator)
 
 
 def goods_rates(settings: Settings, on: date) -> Rates:
@@ -108,9 +108,9 @@ def days_in_stock(purchase_date: date, until: date) -> int:
 def compute_levies(revenue: int, rates: Rates) -> Levies:
     """Chaque prélèvement est arrondi au centime, puis additionné."""
     return Levies(
-        social=_round_div(revenue * rates.social_bp, BP_DIVISOR),
-        income_tax=_round_div(revenue * rates.income_tax_bp, BP_DIVISOR),
-        training=_round_div(revenue * rates.training_bp, BP_DIVISOR),
+        social=round_div(revenue * rates.social_bp, BP_DIVISOR),
+        income_tax=round_div(revenue * rates.income_tax_bp, BP_DIVISOR),
+        training=round_div(revenue * rates.training_bp, BP_DIVISOR),
     )
 
 
@@ -140,8 +140,8 @@ def compute_sale_margin(
         levies=levies,
         cost_price=cost,
         net=net,
-        net_margin_bp=_ratio_bp(net, revenue),
-        yield_bp=_ratio_bp(net, cost),
+        net_margin_bp=ratio_bp(net, revenue),
+        yield_bp=ratio_bp(net, cost),
         days_in_stock=(
             days_in_stock(purchase_date, sale_date)
             if purchase_date is not None and sale_date is not None
@@ -179,3 +179,26 @@ def simulate_purchase(
         min_net_target=min_net_target,
         max_purchase_price=max_purchase_price if max_purchase_price >= 0 else None,
     )
+
+
+def break_even_price(
+    cost: int, rates: Rates, *, platform_fees: int = 0, shipping_cost: int = 0
+) -> int | None:
+    """Prix point mort : le plus petit prix de vente qui laisse un net d'au moins zéro.
+
+    `cost` est le coût de revient. None si les taux atteignent 100 % (aucun prix ne suffit).
+    """
+    if rates.total_bp >= BP_DIVISOR:
+        return None
+
+    def net(price: int) -> int:
+        return price - compute_levies(price, rates).total - cost - platform_fees - shipping_cost
+
+    charges = cost + platform_fees + shipping_cost
+    price = -(-charges * BP_DIVISOR // (BP_DIVISOR - rates.total_bp))  # division arrondie au-dessus
+    # Les arrondis au centime des prélèvements peuvent décaler le résultat d'un centime ou deux.
+    while net(price) < 0:
+        price += 1
+    while price > 0 and net(price - 1) >= 0:
+        price -= 1
+    return price

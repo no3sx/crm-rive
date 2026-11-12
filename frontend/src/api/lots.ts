@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { apiFetch } from './client'
 import type { Item, ItemCategory } from './items'
+import { useRefreshAll } from './refresh'
 
 export type Lot = {
   id: number
@@ -30,17 +31,8 @@ export function useLot(id: number) {
   return useQuery({ queryKey: ['lots', id], queryFn: () => apiFetch<Lot>(`/lots/${id}`) })
 }
 
-function useRefresh() {
-  const queryClient = useQueryClient()
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['items'] }),
-      queryClient.invalidateQueries({ queryKey: ['lots'] }),
-    ])
-}
-
 export function useCreateLot() {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (lot: LotInput) =>
       apiFetch<Lot>('/lots', { method: 'POST', body: JSON.stringify(lot) }),
@@ -49,7 +41,7 @@ export function useCreateLot() {
 }
 
 export function useUpdateLotPrices(id: number) {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (prices: { item_id: number; purchase_price: number }[]) =>
       apiFetch<Lot>(`/lots/${id}/prices`, { method: 'PUT', body: JSON.stringify({ prices }) }),

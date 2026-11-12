@@ -1,6 +1,7 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { apiDownload, apiFetch } from './client'
 import type { Expense } from './items'
+import { useRefreshAll } from './refresh'
 
 /** Vente d'une pièce, avec son net calculé par l'API. Montants en centimes, taux en points de base. */
 export type Sale = {
@@ -87,17 +88,8 @@ export function useGeneralExpenses() {
   })
 }
 
-/** Une vente change le stock, les fiches et les totaux : tout est rechargé. */
-function useRefresh() {
-  const queryClient = useQueryClient()
-  return () =>
-    Promise.all(
-      ['items', 'lots', 'sales'].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
-    )
-}
-
 export function useSellItem(itemId: number) {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: (sale: SaleInput) =>
       apiFetch<Sale>(`/items/${itemId}/sell`, { method: 'POST', body: JSON.stringify(sale) }),
@@ -106,7 +98,7 @@ export function useSellItem(itemId: number) {
 }
 
 export function useCancelSale() {
-  const refresh = useRefresh()
+  const refresh = useRefreshAll()
   return useMutation({
     mutationFn: ({ saleId, note }: { saleId: number; note: string | null }) =>
       apiFetch<Sale>(`/sales/${saleId}`, { method: 'DELETE', body: JSON.stringify({ note }) }),

@@ -32,6 +32,17 @@ export function Layout() {
             <NavBar placement="header" />
           </div>
           <div className="flex items-center gap-1">
+            <Link
+              to="/reglages"
+              aria-label="Réglages"
+              className="flex size-11 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-200 dark:text-stone-300 dark:hover:bg-stone-800"
+            >
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M4 7h10m4 0h2M4 17h2m4 0h10" strokeLinecap="round" />
+                <circle cx="16" cy="7" r="2" />
+                <circle cx="8" cy="17" r="2" />
+              </svg>
+            </Link>
             <ThemeToggle />
             <button
               type="button"
