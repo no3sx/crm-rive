@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import type { ChannelTotals, Dashboard, UrssafReminder } from '../../api/dashboard'
+import type { ChannelTotals, Dashboard, Projection, UrssafReminder } from '../../api/dashboard'
 import { cardClass } from '../../components/styles'
 import { formatDate } from '../../lib/dates'
 import { STATUS_LABELS, options } from '../../lib/labels'
@@ -54,6 +54,46 @@ export function StatusCounts({ counts }: { counts: Dashboard['items_by_status'] 
         </div>
       ))}
     </dl>
+  )
+}
+
+function ProjectionColumn({ label, projection }: { label: string; projection: Projection }) {
+  return (
+    <div className="p-3">
+      <p className="text-xs font-bold tracking-widest text-stone-500 uppercase dark:text-stone-400">
+        {label}
+      </p>
+      {projection.count === 0 ? (
+        <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">Aucun prix renseigné.</p>
+      ) : (
+        <>
+          <p className="mt-1 text-xl font-bold tabular-nums">{formatCents(projection.revenue)}</p>
+          <p className="text-sm tabular-nums">
+            Net estimé <span className="font-semibold">{formatCents(projection.net)}</span>
+          </p>
+          <p className="text-sm text-stone-600 dark:text-stone-400">
+            {projection.count} pièce{projection.count > 1 ? 's' : ''}
+            {projection.missing > 0 && ` · ${projection.missing} sans ce prix`}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Ce que rapporterait le stock vendu au prix affiché, ou au prix cible. */
+export function StockProjection({ data }: { data: Dashboard }) {
+  return (
+    <div className={cardClass}>
+      <div className="grid grid-cols-2 divide-x divide-stone-200 dark:divide-stone-800">
+        <ProjectionColumn label="Au prix affiché" projection={data.projection_listed} />
+        <ProjectionColumn label="Au prix cible" projection={data.projection_target} />
+      </div>
+      <p className="border-t border-stone-200 px-3 py-2 text-xs text-stone-500 dark:border-stone-800">
+        Pièces non vendues. Net après cotisations et coût de revient, aux taux du jour, sans
+        commission ni port{data.income_tax_included ? '' : ', hors impôt sur le revenu'}.
+      </p>
+    </div>
   )
 }
 

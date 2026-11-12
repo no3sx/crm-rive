@@ -12,6 +12,7 @@ from app.schemas.dashboard import (
     ChannelOut,
     DashboardOut,
     GaugeOut,
+    ProjectionOut,
     ThresholdsOut,
     UrssafReminderOut,
 )
@@ -19,6 +20,7 @@ from app.services import alerts, margin, thresholds, urssaf
 from app.services.expenses import list_expenses
 from app.services.items import list_items
 from app.services.other_revenues import list_other_revenues
+from app.services.projection import StockPiece, project_stock
 from app.services.sale_views import sale_margin
 from app.services.sales import list_sales
 from app.services.sales_summary import month_key, monthly_totals
@@ -139,6 +141,19 @@ def build_dashboard(db: Session, user_id: int, today: date | None = None) -> Das
         if suggestion is not None:
             stock_alerts.append(alerts.stock_alert(item.id, item.title, suggestion))
 
+    at_listed, at_target = project_stock(
+        [
+            StockPiece(
+                purchase_price=item.purchase_price,
+                expenses_total=sum(expense.amount for expense in item.expenses),
+                listed_price=item.listed_price,
+                target_price=item.target_price,
+            )
+            for item in in_stock
+        ],
+        rates,
+    )
+
     thresholds_out, gauges, channels = _thresholds(db, user_id, settings, today, year_sales)
     reminder = _urssaf_reminder(db, user_id, settings, today)
     urssaf_alert = alerts.urssaf_alert(reminder)
@@ -159,6 +174,8 @@ def build_dashboard(db: Session, user_id: int, today: date | None = None) -> Das
         average_days_to_sell=margin.round_div(sum(days), len(days)) if days else None,
         stock_value=sum(cost(item) for item in in_stock),
         stock_count=len(in_stock),
+        projection_listed=ProjectionOut.model_validate(at_listed),
+        projection_target=ProjectionOut.model_validate(at_target),
         items_by_status=by_status,
         thresholds=thresholds_out,
         urssaf=UrssafReminderOut(

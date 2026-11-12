@@ -62,6 +62,16 @@ class AlertOut(BaseModel):
     item_id: int | None
 
 
+class ProjectionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    count: int
+    missing: int
+    revenue: int
+    cost_price: int
+    net: int
+
+
 class DashboardOut(BaseModel):
     today: date
     # Faux sans versement libératoire : les nets sont « hors impôt sur le revenu ».
@@ -73,6 +83,9 @@ class DashboardOut(BaseModel):
     average_days_to_sell: int | None
     stock_value: int  # capital immobilisé : coût de revient des pièces non vendues
     stock_count: int
+    # Vente prévisionnelle du stock non vendu (taux du jour, sans commission ni port)
+    projection_listed: ProjectionOut
+    projection_target: ProjectionOut
     items_by_status: dict[ItemStatus, int]
     thresholds: ThresholdsOut
     urssaf: UrssafReminderOut

@@ -44,6 +44,14 @@ export type UrssafReminder = {
   estimated_services_contributions: number | null
 }
 
+export type Projection = {
+  count: number
+  missing: number
+  revenue: number
+  cost_price: number
+  net: number
+}
+
 /** Tout est calculé par l'API ; l'écran ne fait qu'afficher. */
 export type Dashboard = {
   today: string
@@ -55,6 +63,8 @@ export type Dashboard = {
   average_days_to_sell: number | null
   stock_value: number
   stock_count: number
+  projection_listed: Projection
+  projection_target: Projection
   items_by_status: Record<ItemStatus, number>
   thresholds: {
     year: number

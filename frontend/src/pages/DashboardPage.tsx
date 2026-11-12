@@ -4,7 +4,13 @@ import { cardClass } from '../components/styles'
 import { ErrorText, SectionTitle } from '../components/ui'
 import { Alerts } from '../features/dashboard/Alerts'
 import { Gauges } from '../features/dashboard/Gauges'
-import { Channels, Kpis, StatusCounts, UrssafCard } from '../features/dashboard/Panels'
+import {
+  Channels,
+  Kpis,
+  StatusCounts,
+  StockProjection,
+  UrssafCard,
+} from '../features/dashboard/Panels'
 import { formatCents } from '../lib/money'
 
 function Hero({ label, amount }: { label: string; amount: number }) {
@@ -51,6 +57,11 @@ export function DashboardPage() {
         <SectionTitle>Stock et ventes</SectionTitle>
         <Kpis data={data} />
         <StatusCounts counts={data.items_by_status} />
+      </section>
+
+      <section className="space-y-3">
+        <SectionTitle>Vente prévisionnelle du stock</SectionTitle>
+        <StockProjection data={data} />
       </section>
 
       <section className="space-y-3">
