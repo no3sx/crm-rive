@@ -56,6 +56,15 @@ export function ItemPage() {
           <div className="min-w-0">
             <h1 className="text-3xl leading-tight font-extrabold tracking-tight">{data.title}</h1>
             <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{subtitle}</p>
+            {!cancelled && !editing && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="mt-3 h-10 rounded-lg border border-stone-300 px-4 text-sm font-semibold hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+              >
+                Modifier
+              </button>
+            )}
           </div>
           {!cancelled && (
             <div className="shrink-0 pt-1">
@@ -113,12 +122,9 @@ export function ItemPage() {
               ))}
             </section>
           )}
-          {!cancelled && (
-            <div className="space-y-3 border-t border-stone-200 pt-6 dark:border-stone-800">
-              <Button variant="secondary" className="w-full" onClick={() => setEditing(true)}>
-                Modifier la pièce
-              </Button>
-              {data.status !== 'vendu' && <CancelItem item={data} />}
+          {sellable && (
+            <div className="border-t border-stone-200 pt-6 dark:border-stone-800">
+              <CancelItem item={data} />
             </div>
           )}
         </>
