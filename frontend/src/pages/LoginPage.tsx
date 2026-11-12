@@ -31,7 +31,7 @@ export function LoginPage() {
       </div>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-24">
         <h1 className="flex justify-center">
-          <Logo stacked />
+          <Logo className="size-24 rounded-2xl dark:ring-1 dark:ring-white/10" />
         </h1>
         <p className="mt-5 text-center text-sm text-stone-600 dark:text-stone-400">
           Connecte-toi pour gérer ton stock.

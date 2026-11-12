@@ -17,7 +17,7 @@ export function Layout() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-stone-800 dark:bg-stone-950/90">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <Logo />
+          <Logo className="size-9 rounded-lg dark:ring-1 dark:ring-white/10" />
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <button
