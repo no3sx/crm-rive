@@ -2,7 +2,8 @@ SHELL := /bin/bash
 VENV := backend/.venv/bin
 API_PORT := $(or $(shell grep -E '^API_PORT=' .env 2>/dev/null | cut -d= -f2),8001)
 
-.PHONY: install dev db migrate migration test lint dev-backend dev-frontend import
+.PHONY: install dev db migrate migration test lint dev-backend dev-frontend import \
+	prod prod-logs backup import-prod deploy backup-pull
 
 ## Installe tout : .env, venv Python, dépendances back et front.
 install: .env
@@ -47,3 +48,42 @@ lint:
 ## Import du stock : make import f=import/stock_initial.csv (ajouter appliquer=1 pour écrire)
 import: db migrate
 	cd backend && .venv/bin/python -m app.scripts.import_stock "$(abspath $(f))" $(if $(appliquer),--appliquer,)
+
+# ---------------------------------------------------------------------------
+# Production (voir docs/deploiement.md)
+# ---------------------------------------------------------------------------
+PROD := docker compose -f docker-compose.prod.yml
+
+## Sur le serveur : construit et démarre (ou met à jour) l'outil.
+prod:
+	$(PROD) up -d --build
+
+## Sur le serveur : affiche les journaux en direct.
+prod-logs:
+	$(PROD) logs -f --tail=100
+
+## Sur le serveur : fait une sauvegarde tout de suite.
+backup:
+	$(PROD) exec backup /bin/bash /backup.sh une-fois
+
+## Sur le serveur : make import-prod f=stock_initial.csv (ajouter appliquer=1 pour écrire)
+import-prod:
+	$(PROD) cp "$(f)" api:/tmp/stock.csv
+	$(PROD) exec api python -m app.scripts.import_stock /tmp/stock.csv $(if $(appliquer),--appliquer,)
+
+## Depuis ton ordinateur : make deploy h=ubuntu@adresse-du-serveur
+## Envoie le code (jamais le .env, les photos ni les sauvegardes) puis relance l'outil.
+deploy:
+	@test -n "$(h)" || (echo "Indique le serveur : make deploy h=ubuntu@adresse" && exit 1)
+	rsync -az --exclude .git --exclude .env --exclude .env.production --exclude node_modules \
+		--exclude .venv --exclude __pycache__ --exclude frontend/dist --exclude uploads \
+		--exclude backups --exclude sauvegardes --include import/modele_stock.csv \
+		--exclude 'import/*.csv' ./ $(h):crm-rive/
+	ssh $(h) 'cd crm-rive && docker compose -f docker-compose.prod.yml up -d --build'
+
+## Depuis ton ordinateur : make backup-pull h=ubuntu@adresse-du-serveur
+## Rapatrie les sauvegardes (base et photos) dans le dossier sauvegardes/.
+backup-pull:
+	@test -n "$(h)" || (echo "Indique le serveur : make backup-pull h=ubuntu@adresse" && exit 1)
+	mkdir -p sauvegardes
+	rsync -az $(h):crm-rive/backups/ sauvegardes/

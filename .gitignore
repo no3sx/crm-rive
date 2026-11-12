@@ -1,6 +1,9 @@
 # Secrets et données locales
 .env
+.env.production
 uploads/
+backups/
+sauvegardes/
 # Fichiers d'import remplis (coordonnées des vendeurs) : seul le modèle est commité
 import/*.csv
 !import/modele_stock.csv

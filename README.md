@@ -20,7 +20,7 @@ Pour changer de mot de passe : modifie `ADMIN_PASSWORD` dans `.env` et relance `
 
 ### Sur le téléphone
 
-Le téléphone doit être sur le même Wi-Fi que l'ordinateur. `make dev` affiche une ligne `Network: http://192.168.x.x:5173/` : ouvre cette adresse sur le téléphone.
+En développement, le téléphone doit être sur le même Wi-Fi que l'ordinateur. `make dev` affiche une ligne `Network: http://192.168.x.x:5173/` : ouvre cette adresse sur le téléphone.
 
 Les photos sont enregistrées dans le dossier `uploads/` à la racine du projet (jamais commité).
 
@@ -34,6 +34,10 @@ Les photos sont enregistrées dans le dossier `uploads/` à la racine du projet 
 Relancer l'import ne crée pas de doublon. Les fichiers remplis dans `import/` ne sont pas commités (ils contiennent les coordonnées des vendeurs). Les photos s'ajoutent ensuite depuis la fiche de chaque pièce.
 
 Valeurs acceptées : catégorie (Mobilier, Cartes, Montre, Autre), état (Neuf, Très bon, Bon, À nettoyer, À retapisser, À réviser), statut (Acheté, En préparation, Chez prestataire, En vente, Réservé). Une pièce déjà vendue s'importe « En vente », puis on enregistre sa vente dans l'application.
+
+## Mettre en ligne
+
+Le guide pas à pas (serveur, adresse, HTTPS, sauvegardes, restauration) est dans [docs/deploiement.md](docs/deploiement.md).
 
 ## Commandes utiles
 

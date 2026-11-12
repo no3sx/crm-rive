@@ -4,6 +4,9 @@ Les fichiers sont désignés par une clé relative (`items/12/3f9a….jpg`), jam
 absolu : c'est cette clé qui est enregistrée en base.
 """
 
+import hashlib
+import hmac
+import time
 from pathlib import Path
 from typing import Protocol
 
@@ -50,6 +53,27 @@ def get_storage() -> Storage:
     return LocalStorage(get_config().upload_dir)
 
 
-def public_url(key: str) -> str:
-    """Adresse à laquelle l'API sert le fichier (voir routers/uploads.py)."""
-    return f"/uploads/{key}"
+# Une adresse de photo est valable jusqu'à la fin du lendemain : assez stable pour que le
+# navigateur garde l'image en cache, assez courte pour qu'un lien copié cesse vite de marcher.
+URL_VALIDITY_STEP = 24 * 3600
+
+
+def _signature(key: str, expires: int) -> str:
+    secret = hashlib.sha256(b"uploads:" + get_config().jwt_secret.encode()).digest()
+    return hmac.new(secret, f"{key}\n{expires}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def public_url(key: str, now: float | None = None) -> str:
+    """Adresse signée à laquelle l'API sert le fichier (voir routers/uploads.py).
+
+    Une balise <img> ne peut pas envoyer le jeton de connexion : la signature le remplace. Seules
+    les réponses de l'API au propriétaire de la photo contiennent une adresse valide.
+    """
+    current = time.time() if now is None else now
+    expires = (int(current) // URL_VALIDITY_STEP + 2) * URL_VALIDITY_STEP
+    return f"/uploads/{key}?e={expires}&s={_signature(key, expires)}"
+
+
+def is_valid_signature(key: str, expires: int, signature: str, now: float | None = None) -> bool:
+    current = time.time() if now is None else now
+    return expires >= current and hmac.compare_digest(signature, _signature(key, expires))

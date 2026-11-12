@@ -1,21 +1,32 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 
 from app.core.deps import CurrentUser, DbSession
 from app.core.security import create_access_token
 from app.schemas.auth import LoginIn, TokenOut, UserOut
 from app.services.accounts import authenticate
+from app.services.login_guard import login_guard
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=TokenOut)
-def login(payload: LoginIn, db: DbSession) -> TokenOut:
+def login(payload: LoginIn, request: Request, db: DbSession) -> TokenOut:
+    address = request.client.host if request.client else "inconnue"
+    wait = login_guard.seconds_to_wait(address)
+    if wait:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Trop d'essais. Réessaie dans {wait // 60 + 1} minute(s).",
+            headers={"Retry-After": str(wait)},
+        )
     user = authenticate(db, payload.email, payload.password)
     if user is None:
+        login_guard.record_failure(address)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="E-mail ou mot de passe incorrect.",
         )
+    login_guard.record_success(address)
     return TokenOut(access_token=create_access_token(user.id))
 
 

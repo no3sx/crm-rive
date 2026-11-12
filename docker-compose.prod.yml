@@ -1,0 +1,92 @@
+# Production : base, API, serveur web (HTTPS) et sauvegarde quotidienne.
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Les valeurs viennent du fichier .env du serveur (modèle : .env.production.example).
+name: crm-rive-prod
+
+x-timezone: &timezone
+  TZ: Europe/Paris
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      <<: *timezone
+      POSTGRES_USER: ${POSTGRES_USER:-crm_rive}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Renseigne POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-crm_rive}
+    # Aucun port publié : la base n'est joignable que par l'API et la sauvegarde.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crm_rive} -d ${POSTGRES_DB:-crm_rive}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *timezone
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-crm_rive}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-crm_rive}
+      JWT_SECRET: ${JWT_SECRET:?Renseigne JWT_SECRET dans .env}
+      JWT_EXPIRE_DAYS: ${JWT_EXPIRE_DAYS:-30}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Renseigne ADMIN_EMAIL dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Renseigne ADMIN_PASSWORD dans .env}
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Renseigne SITE_ADDRESS dans .env}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+  backup:
+    image: postgres:17
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "/backup.sh"]
+    environment:
+      <<: *timezone
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-crm_rive}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-crm_rive}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
+      BACKUP_HOUR: ${BACKUP_HOUR:-03:00}
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - ./deploy/restore.sh:/restore.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+      - uploads:/uploads:ro
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

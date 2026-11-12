@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.core.config import PLACEHOLDER_PASSWORD, get_config
+from app.core.config import PLACEHOLDER_PASSWORD, get_config, production_problems
 from app.core.db import SessionLocal
 from app.routers import (
     auth,
@@ -31,6 +31,10 @@ logger = logging.getLogger("uvicorn.error")
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     config = get_config()
+    problems = production_problems(config)
+    if problems:
+        # En ligne, mieux vaut ne pas démarrer que démarrer avec un secret devinable.
+        raise RuntimeError("Configuration de production refusée : " + " ".join(problems))
     if not config.admin_email or not config.admin_password:
         logger.warning("Aucun compte créé : renseigne ADMIN_EMAIL et ADMIN_PASSWORD dans .env.")
     elif config.admin_password == PLACEHOLDER_PASSWORD:
@@ -41,7 +45,16 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="CRM Rive", lifespan=lifespan)
+_IN_PRODUCTION = get_config().environment == "production"
+
+app = FastAPI(
+    title="CRM Rive",
+    lifespan=lifespan,
+    # En production, la documentation interactive de l'API n'est pas exposée.
+    docs_url=None if _IN_PRODUCTION else "/docs",
+    redoc_url=None if _IN_PRODUCTION else "/redoc",
+    openapi_url=None if _IN_PRODUCTION else "/openapi.json",
+)
 for router in (
     auth.router,
     items.router,

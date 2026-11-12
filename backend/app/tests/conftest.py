@@ -22,6 +22,7 @@ from app.core.security import create_access_token, hash_password
 from app.main import app
 from app.models.user import User
 from app.services.accounts import sync_admin_user
+from app.services.login_guard import login_guard
 from app.services.storage import LocalStorage, get_storage
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -84,6 +85,14 @@ def db(engine: Engine) -> Iterator[Session]:
     session.close()
     transaction.rollback()
     connection.close()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_login_guard() -> Iterator[None]:
+    """Les essais ratés d'un test ne doivent pas bloquer la connexion du suivant."""
+    login_guard.reset()
+    yield
+    login_guard.reset()
 
 
 @pytest.fixture
