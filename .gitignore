@@ -1,0 +1,21 @@
+# Secrets et données locales
+.env
+uploads/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Divers
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

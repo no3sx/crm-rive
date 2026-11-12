@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+testpaths = ["app/tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.isort]
+# Le dossier local alembic/ contient les migrations ; le paquet alembic reste une dépendance externe.
+known-third-party = ["alembic"]
