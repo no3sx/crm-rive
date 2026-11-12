@@ -1,6 +1,9 @@
 # Secrets et données locales
 .env
 uploads/
+# Fichiers d'import remplis (coordonnées des vendeurs) : seul le modèle est commité
+import/*.csv
+!import/modele_stock.csv
 
 # Python
 .venv/

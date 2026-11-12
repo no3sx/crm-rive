@@ -1,0 +1,8 @@
+lot;prix_lot;titre;categorie;marque;modele;etat;statut;prix_achat;date_achat;canal;paiement;vendeur;telephone;adresse_achat;emplacement;prix_affiche;notes
+;;Fauteuil Togo 1 place cognac;Mobilier;Ligne Roset;Togo;Très bon;En vente;650;03/10/2026;Leboncoin;Virement;M. Exemple;06 00 00 00 00;1 rue de l'Exemple, Lyon;Atelier;1 250;
+;;Lampe Panthella opaline;Mobilier;Louis Poulsen;Panthella;Très bon;Acheté;180;10/10/2026;Brocante;Espèces;;;Place du Marché, Lyon;Atelier;;
+;;Seiko SKX007;Montre;Seiko;SKX007;À réviser;Chez prestataire;230;12/10/2026;Particulier;Espèces;;;;Horloger;;Révision en cours
+;;Dracaufeu holo Set de base;Cartes;Pokémon;Set de base;Très bon;En vente;320;02/11/2026;Particulier;Virement;;;;Bureau;540;
+Lot chaises Cesca;210;Chaise Cesca B32 n°1;Mobilier;Thonet;Cesca B32;À nettoyer;;;20/10/2026;Leboncoin;Espèces;Mme Exemple;;Villeurbanne;Atelier;;Vendues ensemble
+Lot chaises Cesca;210;Chaise Cesca B32 n°2;Mobilier;Thonet;Cesca B32;À nettoyer;;;20/10/2026;Leboncoin;Espèces;Mme Exemple;;Villeurbanne;Atelier;;
+Lot chaises Cesca;210;Chaise Cesca B32 n°3;Mobilier;Thonet;Cesca B32;À nettoyer;;;20/10/2026;Leboncoin;Espèces;Mme Exemple;;Villeurbanne;Atelier;;

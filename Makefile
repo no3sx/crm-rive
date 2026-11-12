@@ -2,7 +2,7 @@ SHELL := /bin/bash
 VENV := backend/.venv/bin
 API_PORT := $(or $(shell grep -E '^API_PORT=' .env 2>/dev/null | cut -d= -f2),8001)
 
-.PHONY: install dev db migrate migration test lint dev-backend dev-frontend
+.PHONY: install dev db migrate migration test lint dev-backend dev-frontend import
 
 ## Installe tout : .env, venv Python, dépendances back et front.
 install: .env
@@ -43,3 +43,7 @@ test: db
 lint:
 	cd backend && .venv/bin/ruff check . && .venv/bin/ruff format --check .
 	cd frontend && npm run lint && npx tsc -b
+
+## Import du stock : make import f=import/stock_initial.csv (ajouter appliquer=1 pour écrire)
+import: db migrate
+	cd backend && .venv/bin/python -m app.scripts.import_stock "$(abspath $(f))" $(if $(appliquer),--appliquer,)
