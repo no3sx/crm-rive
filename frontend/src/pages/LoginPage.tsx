@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { login } from '../api/auth'
+import { Logo } from '../components/Logo'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useToken } from '../lib/useToken'
 
@@ -29,10 +30,14 @@ export function LoginPage() {
         <ThemeToggle />
       </div>
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-24">
-        <h1 className="text-3xl font-semibold tracking-tight">CRM Rive</h1>
-        <p className="mt-1 text-stone-600 dark:text-stone-400">Connecte-toi pour gérer ton stock.</p>
+        <h1 className="flex justify-center">
+          <Logo stacked />
+        </h1>
+        <p className="mt-5 text-center text-sm text-stone-600 dark:text-stone-400">
+          Connecte-toi pour gérer ton stock.
+        </p>
 
-        <form onSubmit={submit} className="mt-8 space-y-4">
+        <form onSubmit={submit} className="mt-10 space-y-4">
           <label className="block">
             <span className="mb-1 block text-sm font-medium">E-mail</span>
             <input

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Outlet } from 'react-router'
 import { clearToken } from '../lib/token'
+import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 
 /** Coquille des écrans connectés : en-tête fixe, contenu centré. */
@@ -16,7 +17,7 @@ export function Layout() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-stone-800 dark:bg-stone-950/90">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <span className="text-lg font-semibold tracking-tight">CRM Rive</span>
+          <Logo />
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <button
