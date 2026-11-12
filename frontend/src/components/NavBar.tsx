@@ -38,7 +38,8 @@ const DESTINATIONS: { to: string; label: string; active: (path: string) => boole
   {
     to: '/stock/ajouter',
     label: 'Ajouter',
-    active: (path) => path === '/stock/ajouter',
+    active: (path) =>
+      path === '/stock/ajouter' || path.startsWith('/simulateur') || path.startsWith('/prix'),
     glyph: <path d="M12 5v14M5 12h14" strokeLinecap="round" />,
   },
 ]

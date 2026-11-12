@@ -4,6 +4,7 @@ import { useItem } from '../api/items'
 import { Button, ErrorText, SectionTitle } from '../components/ui'
 import { SaleCard } from '../features/sales/SaleCard'
 import { SellForm } from '../features/sales/SellForm'
+import { ItemSimulator } from '../features/simulator/ItemSimulator'
 import { ExpensesSection } from '../features/stock/ExpensesSection'
 import { CancelItem, ItemEditForm } from '../features/stock/ItemActions'
 import { ItemDetails, ItemFigures, PurchaseInfo } from '../features/stock/ItemSummary'
@@ -95,6 +96,7 @@ export function ItemPage() {
             total={data.expenses_total}
             readOnly={cancelled}
           />
+          {sellable && !selling && <ItemSimulator item={data} />}
           <PurchaseInfo item={data} />
           <PhotosSection
             itemId={data.id}

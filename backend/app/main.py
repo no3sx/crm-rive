@@ -15,9 +15,11 @@ from app.routers import (
     items,
     lots,
     other_revenues,
+    price_references,
     register,
     sales,
     settings,
+    simulate,
     uploads,
 )
 from app.services.accounts import sync_admin_user
@@ -50,6 +52,8 @@ for router in (
     other_revenues.router,
     settings.router,
     register.router,
+    price_references.router,
+    simulate.router,
     uploads.router,
 ):
     app.include_router(router)

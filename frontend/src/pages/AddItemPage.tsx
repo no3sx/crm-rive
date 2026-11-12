@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { uploadPhoto, useCreateItem } from '../api/items'
 import { Button, Chip, ErrorText } from '../components/ui'
 import { ItemForm } from '../features/stock/ItemForm'
@@ -47,6 +47,9 @@ export function AddItemPage() {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="text-3xl font-extrabold tracking-tight">Ajouter</h1>
+      <Link to="/simulateur" className="mt-1 inline-block text-sm font-semibold underline">
+        Simuler avant d'acheter
+      </Link>
       <div className="mt-4 flex gap-2">
         <Chip active={kind === 'piece'} onClick={() => setKind('piece')}>
           Une pièce
