@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
 from app.models.user import User
+from app.services.settings import ensure_settings
 
 
 def normalize_email(email: str) -> str:
@@ -25,6 +26,8 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
 def sync_admin_user(db: Session, email: str, password: str) -> User:
     """Aligne le compte unique de la V1 sur le .env (e-mail et mot de passe).
 
+    Le compte reçoit ses réglages fiscaux par défaut s'il n'en a pas encore.
+
     Si l'e-mail du .env change, le compte existant est renommé : les données restent rattachées
     au même utilisateur au lieu de se retrouver orphelines sur un ancien compte.
     """
@@ -40,4 +43,5 @@ def sync_admin_user(db: Session, email: str, password: str) -> User:
     if not verify_password(password, user.password_hash):
         user.password_hash = hash_password(password)
     db.commit()
+    ensure_settings(db, user.id)
     return user
