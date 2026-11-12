@@ -18,9 +18,11 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_config
 from app.core.db import get_db
+from app.core.security import create_access_token, hash_password
 from app.main import app
 from app.models.user import User
 from app.services.accounts import sync_admin_user
+from app.services.storage import LocalStorage, get_storage
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 TEST_EMAIL = "test@example.com"
@@ -85,8 +87,15 @@ def db(engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
+def storage(tmp_path: Path) -> LocalStorage:
+    """Les photos des tests vont dans un dossier temporaire, jamais dans le vrai dossier."""
+    return LocalStorage(tmp_path / "uploads")
+
+
+@pytest.fixture
+def client(db: Session, storage: LocalStorage) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_storage] = lambda: storage
     yield TestClient(app)
     app.dependency_overrides.clear()
 
@@ -100,3 +109,12 @@ def user(db: Session) -> User:
 def auth_headers(client: TestClient, user: User) -> dict[str, str]:
     response = client.post("/auth/login", json={"email": TEST_EMAIL, "password": TEST_PASSWORD})
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
+def other_user_headers(db: Session) -> dict[str, str]:
+    """Un second compte, pour vérifier que les données sont cloisonnées par utilisateur."""
+    other = User(email="autre@example.com", password_hash=hash_password("autre-mot-de-passe"))
+    db.add(other)
+    db.commit()
+    return {"Authorization": f"Bearer {create_access_token(other.id)}"}

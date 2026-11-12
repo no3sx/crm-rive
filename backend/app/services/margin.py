@@ -95,6 +95,16 @@ def goods_rates(settings: Settings, on: date) -> Rates:
     )
 
 
+def cost_price(purchase_price: int, expenses_total: int) -> int:
+    """Coût de revient : prix d'achat + frais rattachés à la pièce."""
+    return purchase_price + expenses_total
+
+
+def days_in_stock(purchase_date: date, until: date) -> int:
+    """Jours écoulés depuis l'achat, jusqu'à la vente ou jusqu'à aujourd'hui."""
+    return (until - purchase_date).days
+
+
 def compute_levies(revenue: int, rates: Rates) -> Levies:
     """Chaque prélèvement est arrondi au centime, puis additionné."""
     return Levies(
@@ -123,21 +133,20 @@ def compute_sale_margin(
     """
     revenue = sale_price + shipping_charged
     levies = compute_levies(revenue, rates)
-    cost_price = purchase_price + expenses_total
-    net = revenue - levies.total - cost_price - platform_fees - shipping_cost
-    days_in_stock = (
-        (sale_date - purchase_date).days
-        if purchase_date is not None and sale_date is not None
-        else None
-    )
+    cost = cost_price(purchase_price, expenses_total)
+    net = revenue - levies.total - cost - platform_fees - shipping_cost
     return SaleMargin(
         revenue=revenue,
         levies=levies,
-        cost_price=cost_price,
+        cost_price=cost,
         net=net,
         net_margin_bp=_ratio_bp(net, revenue),
-        yield_bp=_ratio_bp(net, cost_price),
-        days_in_stock=days_in_stock,
+        yield_bp=_ratio_bp(net, cost),
+        days_in_stock=(
+            days_in_stock(purchase_date, sale_date)
+            if purchase_date is not None and sale_date is not None
+            else None
+        ),
     )
 
 

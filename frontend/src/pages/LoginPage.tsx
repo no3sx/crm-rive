@@ -3,11 +3,9 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { login } from '../api/auth'
 import { Logo } from '../components/Logo'
+import { inputClass } from '../components/styles'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useToken } from '../lib/useToken'
-
-const inputClass =
-  'h-12 w-full rounded-lg border border-stone-300 bg-white px-3 text-base outline-none focus:border-stone-900 focus:ring-2 focus:ring-stone-900/10 dark:border-stone-700 dark:bg-stone-900 dark:focus:border-stone-100 dark:focus:ring-stone-100/10'
 
 export function LoginPage() {
   const token = useToken()

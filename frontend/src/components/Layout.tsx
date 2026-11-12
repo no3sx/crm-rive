@@ -1,12 +1,20 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Link, Outlet, useLocation } from 'react-router'
 import { clearToken } from '../lib/token'
 import { Logo } from './Logo'
+import { NavBar } from './NavBar'
 import { ThemeToggle } from './ThemeToggle'
 
-/** Coquille des écrans connectés : en-tête fixe, contenu centré. */
+/** Coquille des écrans connectés : en-tête fixe, contenu centré, navigation. */
 export function Layout() {
   const queryClient = useQueryClient()
+  const { pathname } = useLocation()
+
+  // Chaque écran s'ouvre en haut de page, pas à la hauteur où l'on a quitté le précédent.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   function logout() {
     clearToken()
@@ -17,7 +25,12 @@ export function Layout() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-stone-200 bg-stone-50/90 pt-[env(safe-area-inset-top)] backdrop-blur dark:border-stone-800 dark:bg-stone-950/90">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <Logo className="size-9 rounded-lg dark:ring-1 dark:ring-white/10" />
+          <div className="flex items-center gap-4">
+            <Link to="/" aria-label="Accueil">
+              <Logo className="size-9 rounded-lg dark:ring-1 dark:ring-white/10" />
+            </Link>
+            <NavBar placement="header" />
+          </div>
           <div className="flex items-center gap-1">
             <ThemeToggle />
             <button
@@ -30,9 +43,11 @@ export function Layout() {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      {/* Sur téléphone, la marge basse laisse la place à la barre de navigation. */}
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-8">
         <Outlet />
       </main>
+      <NavBar placement="bottom" />
     </div>
   )
 }

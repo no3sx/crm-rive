@@ -22,6 +22,8 @@ Pour changer de mot de passe : modifie `ADMIN_PASSWORD` dans `.env` et relance `
 
 Le téléphone doit être sur le même Wi-Fi que l'ordinateur. `make dev` affiche une ligne `Network: http://192.168.x.x:5173/` : ouvre cette adresse sur le téléphone.
 
+Les photos sont enregistrées dans le dossier `uploads/` à la racine du projet (jamais commité).
+
 ## Commandes utiles
 
 | Commande | Effet |

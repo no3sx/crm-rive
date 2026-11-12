@@ -2,12 +2,14 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
 
 from app.core.config import PLACEHOLDER_PASSWORD, get_config
 from app.core.db import SessionLocal
-from app.routers import auth
+from app.routers import auth, expenses, items, lots, uploads
 from app.services.accounts import sync_admin_user
+from app.services.errors import ConflictError, InvalidError, NotFoundError, ServiceError
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -26,7 +28,21 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="CRM Rive", lifespan=lifespan)
-app.include_router(auth.router)
+for router in (auth.router, items.router, lots.router, expenses.router, uploads.router):
+    app.include_router(router)
+
+_ERROR_STATUS = {
+    NotFoundError: status.HTTP_404_NOT_FOUND,
+    ConflictError: status.HTTP_409_CONFLICT,
+    InvalidError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+@app.exception_handler(ServiceError)
+def service_error_handler(_: Request, error: ServiceError) -> JSONResponse:
+    """Erreurs métier des services : le message est affiché tel quel à l'utilisateur."""
+    code = _ERROR_STATUS.get(type(error), status.HTTP_400_BAD_REQUEST)
+    return JSONResponse(status_code=code, content={"detail": str(error)})
 
 
 @app.get("/health", tags=["technique"])

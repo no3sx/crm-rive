@@ -10,10 +10,13 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, created_at_column, enum_type, user_fk
 from app.models.enums import ItemCategory, ItemCondition, ItemStatus
+from app.models.expense import Expense
+from app.models.item_photo import ItemPhoto
+from app.models.lot import Lot
 
 
 class Item(Base):
@@ -66,3 +69,7 @@ class Item(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+    lot: Mapped[Lot | None] = relationship(back_populates="items")
+    photos: Mapped[list[ItemPhoto]] = relationship(order_by=(ItemPhoto.position, ItemPhoto.id))
+    expenses: Mapped[list[Expense]] = relationship(order_by=(Expense.date, Expense.id))
