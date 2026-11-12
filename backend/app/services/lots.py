@@ -50,6 +50,7 @@ def get_lot(db: Session, user_id: int, lot_id: int) -> Lot:
         .options(
             selectinload(Lot.items).selectinload(Item.photos),
             selectinload(Lot.items).selectinload(Item.expenses),
+            selectinload(Lot.items).selectinload(Item.sales),
         )
     )
     if lot is None:

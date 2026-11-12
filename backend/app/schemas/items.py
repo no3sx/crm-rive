@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.models.enums import ItemCategory, ItemCondition, ItemStatus, PhotoKind
 from app.schemas.common import Cents, LongText, ShortText
 from app.schemas.expenses import ExpenseOut
+from app.schemas.sales import SaleOut
 
 
 class ItemDescription(BaseModel):
@@ -145,3 +146,5 @@ class ItemDetailOut(ItemOut):
     photos: list[PhotoOut]
     expenses: list[ExpenseOut]
     lot: LotSummary | None
+    # Historique des ventes de la pièce, annulées comprises, de la plus ancienne à la plus récente.
+    sales: list[SaleOut]

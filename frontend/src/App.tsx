@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage'
 import { ItemPage } from './pages/ItemPage'
 import { LoginPage } from './pages/LoginPage'
 import { LotPage } from './pages/LotPage'
+import { SalesPage } from './pages/SalesPage'
 import { StockPage } from './pages/StockPage'
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
           <Route path="stock/ajouter" element={<AddItemPage />} />
           <Route path="stock/:id" element={<ItemPage />} />
           <Route path="lots/:id" element={<LotPage />} />
+          <Route path="ventes" element={<SalesPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

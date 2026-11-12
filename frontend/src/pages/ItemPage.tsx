@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { useItem } from '../api/items'
-import { Button, ErrorText } from '../components/ui'
+import { Button, ErrorText, SectionTitle } from '../components/ui'
+import { SaleCard } from '../features/sales/SaleCard'
+import { SellForm } from '../features/sales/SellForm'
 import { ExpensesSection } from '../features/stock/ExpensesSection'
 import { CancelItem, ItemEditForm } from '../features/stock/ItemActions'
 import { ItemDetails, ItemFigures, PurchaseInfo } from '../features/stock/ItemSummary'
@@ -16,6 +18,7 @@ export function ItemPage() {
   const location = useLocation()
   const notice = (location.state as { notice?: string } | null)?.notice
   const [editing, setEditing] = useState(false)
+  const [selling, setSelling] = useState(false)
 
   if (item.isPending) return <p className="text-stone-500">Chargement…</p>
   if (item.isError) {
@@ -31,6 +34,9 @@ export function ItemPage() {
 
   const data = item.data
   const cancelled = data.cancelled_at !== null
+  const activeSale = data.sales.find((sale) => sale.cancelled_at === null)
+  const pastSales = data.sales.filter((sale) => sale.cancelled_at !== null).reverse()
+  const sellable = !cancelled && data.status !== 'vendu'
   const subtitle = [
     `N° ${data.register_number}`,
     CATEGORY_LABELS[data.category],
@@ -74,6 +80,13 @@ export function ItemPage() {
         <ItemEditForm item={data} onDone={() => setEditing(false)} />
       ) : (
         <>
+          {sellable && !selling && (
+            <Button className="w-full" onClick={() => setSelling(true)}>
+              Vendre
+            </Button>
+          )}
+          {sellable && selling && <SellForm item={data} onDone={() => setSelling(false)} />}
+          {activeSale && <SaleCard sale={activeSale} />}
           <PhotosSection itemId={data.id} photos={data.photos} kind="piece" readOnly={cancelled} />
           <ItemFigures item={data} />
           <ExpensesSection
@@ -90,6 +103,14 @@ export function ItemPage() {
             readOnly={cancelled}
           />
           <ItemDetails item={data} />
+          {pastSales.length > 0 && (
+            <section className="space-y-3">
+              <SectionTitle>Historique des ventes</SectionTitle>
+              {pastSales.map((sale) => (
+                <SaleCard key={sale.id} sale={sale} />
+              ))}
+            </section>
+          )}
           {!cancelled && (
             <div className="space-y-3 border-t border-stone-200 pt-6 dark:border-stone-800">
               <Button variant="secondary" className="w-full" onClick={() => setEditing(true)}>

@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import PLACEHOLDER_PASSWORD, get_config
 from app.core.db import SessionLocal
-from app.routers import auth, expenses, items, lots, uploads
+from app.routers import auth, expenses, items, lots, sales, uploads
 from app.services.accounts import sync_admin_user
 from app.services.errors import ConflictError, InvalidError, NotFoundError, ServiceError
 
@@ -28,7 +28,14 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="CRM Rive", lifespan=lifespan)
-for router in (auth.router, items.router, lots.router, expenses.router, uploads.router):
+for router in (
+    auth.router,
+    items.router,
+    lots.router,
+    expenses.router,
+    sales.router,
+    uploads.router,
+):
     app.include_router(router)
 
 _ERROR_STATUS = {

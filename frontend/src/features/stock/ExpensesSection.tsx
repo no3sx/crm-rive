@@ -13,22 +13,25 @@ import { formatCents } from '../../lib/money'
 import { MoneyInput } from './ItemForm'
 import { requiredAmount } from './formState'
 
-/** Frais rattachés à la pièce : ils entrent dans son coût de revient. */
+/**
+ * Frais rattachés à une pièce (ils entrent dans son coût de revient), ou frais généraux
+ * quand `itemId` est null (déduits du net du mois).
+ */
 export function ExpensesSection({
   itemId,
   expenses,
   total,
-  readOnly,
+  readOnly = false,
 }: {
-  itemId: number
+  itemId: number | null
   expenses: Expense[]
-  total: number
-  readOnly: boolean
+  total?: number
+  readOnly?: boolean
 }) {
   const addExpense = useAddExpense(itemId)
   const deleteExpense = useDeleteExpense()
   const [open, setOpen] = useState(false)
-  const [type, setType] = useState<ExpenseType>('transport')
+  const [type, setType] = useState<ExpenseType>(itemId === null ? 'autre' : 'transport')
   const [amount, setAmount] = useState('')
   const [date, setDate] = useState(todayIso)
   const [note, setNote] = useState('')
@@ -55,8 +58,10 @@ export function ExpensesSection({
   return (
     <section>
       <div className="flex items-baseline justify-between">
-        <SectionTitle>Frais</SectionTitle>
-        <span className="text-sm font-semibold tabular-nums">{formatCents(total)}</span>
+        <SectionTitle>{itemId === null ? 'Frais généraux' : 'Frais'}</SectionTitle>
+        {total !== undefined && (
+          <span className="text-sm font-semibold tabular-nums">{formatCents(total)}</span>
+        )}
       </div>
 
       {expenses.length > 0 && (

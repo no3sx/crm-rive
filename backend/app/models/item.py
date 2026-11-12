@@ -17,6 +17,7 @@ from app.models.enums import ItemCategory, ItemCondition, ItemStatus
 from app.models.expense import Expense
 from app.models.item_photo import ItemPhoto
 from app.models.lot import Lot
+from app.models.sale import Sale
 
 
 class Item(Base):
@@ -73,3 +74,5 @@ class Item(Base):
     lot: Mapped[Lot | None] = relationship(back_populates="items")
     photos: Mapped[list[ItemPhoto]] = relationship(order_by=(ItemPhoto.position, ItemPhoto.id))
     expenses: Mapped[list[Expense]] = relationship(order_by=(Expense.date, Expense.id))
+    # Toutes les ventes de la pièce, annulées comprises : au plus une seule est active.
+    sales: Mapped[list[Sale]] = relationship(back_populates="item", order_by=Sale.id)

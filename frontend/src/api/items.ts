@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { shrinkImage } from '../lib/image'
 import { apiFetch } from './client'
+import type { Sale } from './sales'
 
 export type ItemCategory = 'furniture' | 'cards' | 'watch' | 'other'
 export type ItemStatus =
@@ -91,6 +92,8 @@ export type ItemDetail = Item & {
     purchase_date: string
     items: LotPiece[]
   } | null
+  /** Historique des ventes de la pièce, annulées comprises. */
+  sales: Sale[]
 }
 
 export type ItemFilters = { status?: ItemStatus; category?: ItemCategory; q?: string }
@@ -126,10 +129,11 @@ export function useItem(id: number) {
 function useRefresh() {
   const queryClient = useQueryClient()
   return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['items'] }),
-      queryClient.invalidateQueries({ queryKey: ['lots'] }),
-    ])
+    Promise.all(
+      ['items', 'lots', 'sales', 'expenses'].map((key) =>
+        queryClient.invalidateQueries({ queryKey: [key] }),
+      ),
+    )
 }
 
 export function useCreateItem() {
@@ -187,11 +191,15 @@ export function useDeletePhoto(itemId: number) {
 
 export type ExpenseInput = { type: ExpenseType; amount: number; date: string; note: string | null }
 
-export function useAddExpense(itemId: number) {
+/** Frais d'une pièce, ou frais général quand `itemId` est null. */
+export function useAddExpense(itemId: number | null) {
   const refresh = useRefresh()
   return useMutation({
     mutationFn: (expense: ExpenseInput) =>
-      apiFetch<Expense>(`/items/${itemId}/expenses`, json('POST', expense)),
+      apiFetch<Expense>(
+        itemId === null ? '/expenses' : `/items/${itemId}/expenses`,
+        json('POST', expense),
+      ),
     onSuccess: refresh,
   })
 }

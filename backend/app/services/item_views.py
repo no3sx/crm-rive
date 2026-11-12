@@ -8,17 +8,21 @@ from app.schemas.expenses import ExpenseOut
 from app.schemas.items import ItemDetailOut, ItemOut, LotSummary, PhotoOut
 from app.schemas.lots import LotOut
 from app.services import margin
+from app.services.sale_views import sale_out
 from app.services.storage import public_url
 
 
 def _computed(item: Item, today: date) -> dict[str, object]:
     expenses_total = sum(expense.amount for expense in item.expenses)
+    # Une pièce vendue cesse de vieillir en stock le jour de sa vente.
+    active_sale = next((sale for sale in item.sales if sale.cancelled_at is None), None)
+    until = active_sale.sale_date if active_sale else today
     cover = next((photo for photo in item.photos if photo.kind is PhotoKind.PIECE), None)
     return {
         "cover_photo_url": public_url(cover.path) if cover else None,
         "expenses_total": expenses_total,
         "cost_price": margin.cost_price(item.purchase_price, expenses_total),
-        "days_in_stock": margin.days_in_stock(item.purchase_date, today),
+        "days_in_stock": margin.days_in_stock(item.purchase_date, until),
     }
 
 
@@ -43,6 +47,7 @@ def item_detail_out(item: Item, today: date | None = None) -> ItemDetailOut:
         photos=[photo_out(photo) for photo in item.photos],
         expenses=[ExpenseOut.model_validate(expense) for expense in item.expenses],
         lot=LotSummary.model_validate(item.lot) if item.lot else None,
+        sales=[sale_out(sale) for sale in item.sales],
     )
 
 

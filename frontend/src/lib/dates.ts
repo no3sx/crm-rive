@@ -16,3 +16,11 @@ export function todayIso(): string {
   const pad = (value: number) => String(value).padStart(2, '0')
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
+
+const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
+
+/** « 2026-11 » → « novembre 2026 ». */
+export function formatMonth(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number)
+  return monthYear.format(new Date(year, monthNumber - 1, 1))
+}

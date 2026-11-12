@@ -27,3 +27,10 @@ export function centsToInput(cents: number | null | undefined): string {
   const rest = cents % 100
   return rest === 0 ? String(whole) : `${whole},${String(rest).padStart(2, '0')}`
 }
+
+const percent = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+
+/** Points de base → pourcentage : 930 → « 9,3 % ». */
+export function formatBasisPoints(basisPoints: number): string {
+  return `${percent.format(basisPoints / 100)} %`
+}

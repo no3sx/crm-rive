@@ -46,3 +46,23 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
 }
+
+/** Télécharge un fichier protégé par le jeton (un simple lien ne l'enverrait pas). */
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  const headers = new Headers()
+  const token = getToken()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  let response: Response
+  try {
+    response = await fetch(`/api${path}`, { headers })
+  } catch {
+    throw new ApiError(0, 'Connexion au serveur impossible. Vérifie le réseau.')
+  }
+  if (!response.ok) throw new ApiError(response.status, await readErrorMessage(response))
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}

@@ -1,9 +1,15 @@
+from __future__ import annotations
+
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, created_at_column, user_fk
+
+if TYPE_CHECKING:
+    from app.models.item import Item
 
 
 class Sale(Base):
@@ -48,3 +54,5 @@ class Sale(Base):
     cancellation_note: Mapped[str | None] = mapped_column(Text)
 
     created_at: Mapped[datetime] = created_at_column()
+
+    item: Mapped[Item] = relationship(back_populates="sales")

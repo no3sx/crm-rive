@@ -24,6 +24,12 @@ const DESTINATIONS: { to: string; label: string; active: (path: string) => boole
     ),
   },
   {
+    to: '/ventes',
+    label: 'Ventes',
+    active: (path) => path.startsWith('/ventes'),
+    glyph: <path d="M4 19h16M7 16V9m5 7V5m5 11v-4" strokeLinecap="round" />,
+  },
+  {
     to: '/stock/ajouter',
     label: 'Ajouter',
     active: (path) => path === '/stock/ajouter',

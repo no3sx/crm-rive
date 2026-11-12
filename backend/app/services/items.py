@@ -10,7 +10,12 @@ from app.models.enums import ItemCategory, ItemStatus
 from app.schemas.items import ItemCreate, ItemUpdate
 from app.services.errors import ConflictError, NotFoundError
 
-_WITH_DETAILS = (selectinload(Item.photos), selectinload(Item.expenses), selectinload(Item.lot))
+_WITH_DETAILS = (
+    selectinload(Item.photos),
+    selectinload(Item.expenses),
+    selectinload(Item.lot),
+    selectinload(Item.sales),
+)
 
 
 def next_register_number(db: Session, user_id: int) -> int:
