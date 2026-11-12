@@ -15,6 +15,7 @@ from app.routers import (
     items,
     lots,
     other_revenues,
+    register,
     sales,
     settings,
     uploads,
@@ -48,6 +49,7 @@ for router in (
     dashboard.router,
     other_revenues.router,
     settings.router,
+    register.router,
     uploads.router,
 ):
     app.include_router(router)

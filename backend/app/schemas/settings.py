@@ -4,7 +4,7 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.enums import UrssafFrequency
-from app.schemas.common import Cents
+from app.schemas.common import Cents, ShortText
 
 # Taux en points de base : 0 à 100 %.
 RateBp = Annotated[int, Field(ge=0, le=10_000)]
@@ -14,6 +14,9 @@ class SettingsBody(BaseModel):
     """Réglages fiscaux. Taux en points de base (12,3 % = 1230), montants en centimes."""
 
     model_config = ConfigDict(from_attributes=True)
+
+    business_name: ShortText | None = None
+    business_siret: ShortText | None = Field(default=None, max_length=20)
 
     rate_social_goods_bp: RateBp
     rate_income_tax_goods_bp: RateBp

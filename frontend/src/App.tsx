@@ -6,6 +6,7 @@ import { DashboardPage } from './pages/DashboardPage'
 import { ItemPage } from './pages/ItemPage'
 import { LoginPage } from './pages/LoginPage'
 import { LotPage } from './pages/LotPage'
+import { RegisterPage } from './pages/RegisterPage'
 import { SalesPage } from './pages/SalesPage'
 import { ServicesPage } from './pages/ServicesPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="ventes" element={<SalesPage />} />
           <Route path="prestations" element={<ServicesPage />} />
           <Route path="reglages" element={<SettingsPage />} />
+          <Route path="registre" element={<RegisterPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

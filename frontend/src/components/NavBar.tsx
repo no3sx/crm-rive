@@ -30,6 +30,12 @@ const DESTINATIONS: { to: string; label: string; active: (path: string) => boole
     glyph: <path d="M4 19h16M7 16V9m5 7V5m5 11v-4" strokeLinecap="round" />,
   },
   {
+    to: '/registre',
+    label: 'Registre',
+    active: (path) => path.startsWith('/registre'),
+    glyph: <path d="M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4" strokeLinejoin="round" />,
+  },
+  {
     to: '/stock/ajouter',
     label: 'Ajouter',
     active: (path) => path === '/stock/ajouter',

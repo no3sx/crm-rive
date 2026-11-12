@@ -14,6 +14,9 @@ from app.models.settings import Settings
 
 # Barèmes 2026 du régime micro. Taux en points de base (1 pb = 0,01 %), montants en centimes.
 DEFAULT_SETTINGS: dict[str, object] = {
+    # Entreprise : à renseigner par l'utilisateur
+    "business_name": None,
+    "business_siret": None,
     # Vente de marchandises
     "rate_social_goods_bp": 1230,  # 12,3 %
     "rate_income_tax_goods_bp": 100,  # 1 % (versement libératoire)

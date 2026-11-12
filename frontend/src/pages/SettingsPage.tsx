@@ -26,7 +26,7 @@ function SettingInput({
       <div className="relative">
         <input
           type={field.kind === 'date' ? 'date' : 'text'}
-          inputMode={field.kind === 'date' ? undefined : field.kind === 'list' ? 'text' : 'decimal'}
+          inputMode={['date', 'text', 'list'].includes(field.kind) ? undefined : 'decimal'}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           required={!field.optional}
@@ -68,7 +68,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      {SECTIONS.map((section, index) => (
+      {SECTIONS.map((section) => (
         <section key={section.title} className="space-y-3">
           <SectionTitle>{section.title}</SectionTitle>
           {section.note && (
@@ -84,7 +84,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
               />
             ))}
           </div>
-          {index === 0 && (
+          {section.title === 'Vente de marchandises' && (
             <label className={`${cardClass} flex cursor-pointer items-start gap-3 p-3`}>
               <input
                 type="checkbox"

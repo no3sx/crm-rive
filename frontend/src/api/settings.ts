@@ -4,6 +4,8 @@ import { useRefreshAll } from './refresh'
 
 /** Réglages fiscaux. Taux en points de base (12,3 % = 1230), montants en centimes. */
 export type Settings = {
+  business_name: string | null
+  business_siret: string | null
   rate_social_goods_bp: number
   rate_income_tax_goods_bp: number
   rate_training_goods_bp: number

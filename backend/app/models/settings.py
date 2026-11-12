@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, func
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,6 +19,10 @@ class Settings(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), unique=True)
+
+    # Entreprise : repris dans l'en-tête du registre
+    business_name: Mapped[str | None] = mapped_column(String(200))
+    business_siret: Mapped[str | None] = mapped_column(String(20))
 
     # Vente de marchandises
     rate_social_goods_bp: Mapped[int]

@@ -3,7 +3,7 @@
 import type { Settings } from '../../api/settings'
 import { centsToInput, parseEuros } from '../../lib/money'
 
-export type FieldKind = 'percent' | 'money' | 'date' | 'list' | 'count'
+export type FieldKind = 'percent' | 'money' | 'date' | 'list' | 'count' | 'text'
 
 type TextKey = Exclude<keyof Settings, 'income_tax_withholding_enabled' | 'urssaf_frequency'>
 
@@ -18,6 +18,14 @@ export type FieldDef = {
 export type Section = { title: string; note?: string; fields: FieldDef[] }
 
 export const SECTIONS: Section[] = [
+  {
+    title: 'Entreprise',
+    note: 'Repris en tête du registre exporté en PDF.',
+    fields: [
+      { key: 'business_name', label: "Nom de l'entreprise", kind: 'text', optional: true },
+      { key: 'business_siret', label: 'SIRET', kind: 'text', optional: true },
+    ],
+  },
   {
     title: 'Vente de marchandises',
     fields: [
@@ -140,6 +148,7 @@ function parse(field: FieldDef, text: string): Settings[TextKey] {
       return parts.map(Number)
     }
     case 'date':
+    case 'text':
       return value
   }
 }
