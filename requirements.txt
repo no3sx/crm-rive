@@ -1,2 +1,13 @@
-# Dépendances de la fonction Python sur Vercel : les mêmes que l'API.
--r backend/requirements.txt
+# Dépendances de la fonction Python sur Vercel : copie exacte de backend/requirements.txt
+# (Vercel ne suit pas « -r »). Un test vérifie que les deux listes restent identiques.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0,<3
+alembic>=1.13
+psycopg[binary]>=3.2
+pydantic>=2.7,<3
+pydantic-settings>=2.3
+pyjwt>=2.8
+bcrypt>=4.1
+python-multipart>=0.0.9
+reportlab>=4.2
