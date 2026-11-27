@@ -10,6 +10,7 @@ from app.models.other_revenue import OtherRevenue
 from app.models.price_reference import PriceReference
 from app.models.sale import Sale
 from app.models.settings import Settings
+from app.models.stored_file import StoredFile
 from app.models.user import User
 
 __all__ = [
@@ -23,5 +24,6 @@ __all__ = [
     "PriceReference",
     "Sale",
     "Settings",
+    "StoredFile",
     "User",
 ]

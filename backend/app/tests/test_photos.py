@@ -95,7 +95,7 @@ def test_photos_are_private_to_their_owner(
 def test_storage_refuses_keys_outside_its_folder(storage: LocalStorage, tmp_path) -> None:
     (tmp_path / "secret.txt").write_text("privé")
 
-    assert storage.local_path("../secret.txt") is None
+    assert storage.read("../secret.txt") is None
     storage.delete("../secret.txt")
     assert (tmp_path / "secret.txt").exists()
 

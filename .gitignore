@@ -8,6 +8,9 @@ sauvegardes/
 import/*.csv
 !import/modele_stock.csv
 
+# Liaison locale au projet Vercel
+.vercel
+
 # Python
 .venv/
 __pycache__/

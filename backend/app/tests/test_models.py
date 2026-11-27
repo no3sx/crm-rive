@@ -16,9 +16,11 @@ from app.tests.factories import make_item, make_sale
 
 def test_every_business_table_has_a_required_user_id(engine: Engine) -> None:
     inspector = inspect(engine)
-    tables = set(inspector.get_table_names()) - {"users", "alembic_version"}
+    # stored_files : table technique (contenu des photos), l'accès passe par item_photos.
+    technical = {"users", "alembic_version", "stored_files"}
+    tables = set(inspector.get_table_names()) - technical
 
-    assert tables == set(Base.metadata.tables) - {"users"}
+    assert tables == set(Base.metadata.tables) - technical
     for table in tables:
         columns = {column["name"]: column for column in inspector.get_columns(table)}
         assert "user_id" in columns, f"{table} n'a pas de user_id"

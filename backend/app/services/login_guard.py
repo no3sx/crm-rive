@@ -6,6 +6,7 @@ et non sur le compte, pour qu'un attaquant ne puisse pas verrouiller le proprié
 
 import time
 from collections import deque
+from collections.abc import Mapping
 
 MAX_FAILURES = 8
 WINDOW_SECONDS = 15 * 60
@@ -48,3 +49,17 @@ class LoginGuard:
 
 
 login_guard = LoginGuard()
+
+
+def client_address(headers: Mapping[str, str], peer: str | None, *, trust_forwarded: bool) -> str:
+    """Adresse IP du visiteur.
+
+    Derrière Vercel, la connexion vient de Vercel : l'adresse réelle est dans `x-real-ip` ou
+    `x-forwarded-for`, que Vercel réécrit (le visiteur ne peut pas les falsifier). Ailleurs, ces
+    en-têtes sont ignorés : n'importe qui pourrait les inventer.
+    """
+    if trust_forwarded:
+        forwarded = headers.get("x-real-ip") or headers.get("x-forwarded-for", "").split(",")[0]
+        if forwarded.strip():
+            return forwarded.strip()
+    return peer or "inconnue"

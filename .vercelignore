@@ -1,0 +1,16 @@
+# Rien de privé ni de lourd n'est envoyé à Vercel.
+.git
+.env
+.env.*
+!.env.example
+.vercel
+import
+uploads
+backups
+sauvegardes
+backend/.venv
+backend/.pytest_cache
+backend/.ruff_cache
+frontend/node_modules
+frontend/dist
+**/__pycache__

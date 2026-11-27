@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -33,6 +34,21 @@ class AppConfig(BaseSettings):
     admin_password: str | None = None
 
     upload_dir: Path = ROOT_DIR / "uploads"
+    # « local » : photos sur disque. « database » : photos en base, pour un hébergement sans
+    # disque permanent (Vercel).
+    storage_backend: Literal["local", "database"] = "local"
+    # Posée automatiquement par Vercel : connexions sans pool, adresse du visiteur dans les
+    # en-têtes transmis par Vercel.
+    vercel: bool = False
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, url: str) -> str:
+        """Les hébergeurs fournissent « postgres://… » : SQLAlchemy doit utiliser psycopg 3."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url.removeprefix(prefix)
+        return url
 
 
 def production_problems(config: AppConfig) -> list[str]:

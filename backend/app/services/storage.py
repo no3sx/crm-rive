@@ -1,4 +1,4 @@
-"""Stockage des fichiers (photos). Disque local aujourd'hui ; S3 plus tard sans toucher au reste.
+"""Stockage des fichiers (photos) : sur disque (serveur) ou en base (hébergement sans disque).
 
 Les fichiers sont désignés par une clé relative (`items/12/3f9a….jpg`), jamais par un chemin
 absolu : c'est cette clé qui est enregistrée en base.
@@ -8,9 +8,17 @@ import hashlib
 import hmac
 import time
 from pathlib import Path
-from typing import Protocol
+from typing import Annotated, Protocol
+
+from fastapi import Depends
+from sqlalchemy import delete
+from sqlalchemy.orm import Session
 
 from app.core.config import get_config
+from app.core.db import get_db
+from app.models.stored_file import StoredFile
+
+CONTENT_TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 
 
 class Storage(Protocol):
@@ -18,12 +26,14 @@ class Storage(Protocol):
 
     def delete(self, key: str) -> None: ...
 
-    def local_path(self, key: str) -> Path | None:
-        """Chemin du fichier sur disque, ou None s'il n'existe pas."""
+    def read(self, key: str) -> bytes | None:
+        """Contenu du fichier, ou None s'il n'existe pas."""
         ...
 
 
 class LocalStorage:
+    """Fichiers sur le disque du serveur."""
+
     def __init__(self, root: Path) -> None:
         self.root = root.resolve()
 
@@ -44,13 +54,42 @@ class LocalStorage:
         if path is not None:
             path.unlink(missing_ok=True)
 
-    def local_path(self, key: str) -> Path | None:
+    def read(self, key: str) -> bytes | None:
         path = self._resolve(key)
-        return path if path is not None and path.is_file() else None
+        return path.read_bytes() if path is not None and path.is_file() else None
 
 
-def get_storage() -> Storage:
-    return LocalStorage(get_config().upload_dir)
+class DatabaseStorage:
+    """Fichiers en base, dans la même session que la requête.
+
+    `save` ne valide pas : le fichier est enregistré avec la photo, au même `commit`, ou pas du
+    tout. `delete` valide, car il suit la suppression (déjà validée) de la photo.
+    """
+
+    def __init__(self, db: Session) -> None:
+        self.db = db
+
+    def save(self, key: str, data: bytes) -> None:
+        self.db.merge(StoredFile(key=key, data=data))
+
+    def delete(self, key: str) -> None:
+        self.db.execute(delete(StoredFile).where(StoredFile.key == key))
+        self.db.commit()
+
+    def read(self, key: str) -> bytes | None:
+        stored = self.db.get(StoredFile, key)
+        return stored.data if stored is not None else None
+
+
+def get_storage(db: Annotated[Session, Depends(get_db)]) -> Storage:
+    config = get_config()
+    if config.storage_backend == "database":
+        return DatabaseStorage(db)
+    return LocalStorage(config.upload_dir)
+
+
+def content_type(key: str) -> str:
+    return CONTENT_TYPES.get(key.rsplit(".", 1)[-1].lower(), "application/octet-stream")
 
 
 # Une adresse de photo est valable jusqu'à la fin du lendemain : assez stable pour que le

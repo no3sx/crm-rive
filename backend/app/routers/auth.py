@@ -1,17 +1,22 @@
 from fastapi import APIRouter, HTTPException, Request, status
 
+from app.core.config import get_config
 from app.core.deps import CurrentUser, DbSession
 from app.core.security import create_access_token
 from app.schemas.auth import LoginIn, TokenOut, UserOut
 from app.services.accounts import authenticate
-from app.services.login_guard import login_guard
+from app.services.login_guard import client_address, login_guard
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=TokenOut)
 def login(payload: LoginIn, request: Request, db: DbSession) -> TokenOut:
-    address = request.client.host if request.client else "inconnue"
+    address = client_address(
+        request.headers,
+        request.client.host if request.client else None,
+        trust_forwarded=get_config().vercel,
+    )
     wait = login_guard.seconds_to_wait(address)
     if wait:
         raise HTTPException(
