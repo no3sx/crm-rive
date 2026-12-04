@@ -64,5 +64,6 @@ export async function apiDownload(path: string, filename: string): Promise<void>
   link.href = url
   link.download = filename
   link.click()
-  URL.revokeObjectURL(url)
+  // Libéré plus tard : certains navigateurs (et l'application Mac) lisent le fichier après le clic.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }

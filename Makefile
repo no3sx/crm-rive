@@ -3,7 +3,7 @@ VENV := backend/.venv/bin
 API_PORT := $(or $(shell grep -E '^API_PORT=' .env 2>/dev/null | cut -d= -f2),8001)
 
 .PHONY: install dev db migrate migration test lint dev-backend dev-frontend import \
-	prod prod-logs backup import-prod deploy backup-pull
+	prod prod-logs backup import-prod deploy backup-pull app
 
 ## Installe tout : .env, venv Python, dépendances back et front.
 install: .env
@@ -44,6 +44,10 @@ test: db
 lint:
 	cd backend && .venv/bin/ruff check . && .venv/bin/ruff format --check .
 	cd frontend && npm run lint && npx tsc -b
+
+## Construit et installe l'application Mac « CRM Rive » (double-clic pour tout démarrer).
+app:
+	bash desktop/build_app.sh
 
 ## Import du stock : make import f=import/stock_initial.csv (ajouter appliquer=1 pour écrire)
 import: db migrate

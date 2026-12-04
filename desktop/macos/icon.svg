@@ -1,0 +1,8 @@
+<!-- Icône Mac : le logo de frontend/public/favicon.svg (tracé inchangé) sur une tuile aux
+     proportions des icônes macOS (824 px sur 1024, angles arrondis). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g transform="translate(100 100) scale(0.762963)">
+    <rect width="1080" height="1080" rx="240" fill="#161616"/>
+    <path fill="#f2f0eb" fill-rule="evenodd" d="M267 202H411A111 108 0 0 1 475.3 398L531 515H440.5L393.6 417H355V515H267ZM355 273V350H398.5A38.5 38.5 0 0 0 398.5 273ZM538 202H626V515H538ZM251 565H347L414.3 793.5L478 565H573L471 878H355ZM575 565H817V639H662V686H805V757H662V804H817V878H575Z"/>
+  </g>
+</svg>

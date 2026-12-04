@@ -29,3 +29,6 @@ dist/
 !.vscode/extensions.json
 !.vscode/settings.json
 .env.local
+
+# Application Mac (make app)
+desktop/build/
