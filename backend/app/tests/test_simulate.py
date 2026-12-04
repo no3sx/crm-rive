@@ -7,7 +7,7 @@ from app.tests.test_items import create
 
 Headers = dict[str, str]
 
-# Cas de référence : achat 1 400 €, frais 200 €, revente 2 400 €.
+# Cas de référence (docs/business-rules.md) : achat 1 400 €, frais 200 €, revente 2 400 €.
 BEFORE_PURCHASE = {
     "purchase_price": 1_400_00,
     "estimated_expenses": 200_00,

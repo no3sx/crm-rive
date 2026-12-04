@@ -29,7 +29,7 @@ def withholding_settings() -> Settings:
     return make_settings(income_tax_withholding_enabled=True)
 
 
-# --- Cas de référence : achat 1 400 €, frais 200 €, vente 2 400 € ---
+# --- Cas de référence (docs/business-rules.md) : achat 1 400 €, frais 200 €, vente 2 400 € ---
 
 
 def test_example_case_without_acre(withholding_settings: Settings) -> None:

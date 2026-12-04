@@ -9,7 +9,7 @@ from app.tests.test_items import create
 
 Headers = dict[str, str]
 
-# Cas de référence : achat 1 400 €, frais 200 €, vente 2 400 €.
+# Cas de référence (docs/business-rules.md) : achat 1 400 €, frais 200 €, vente 2 400 €.
 SALE = {"sale_price": 2_400_00, "sale_date": "2026-11-10", "channel": "Leboncoin"}
 
 

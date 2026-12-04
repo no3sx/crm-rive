@@ -3,7 +3,7 @@ VENV := backend/.venv/bin
 API_PORT := $(or $(shell grep -E '^API_PORT=' .env 2>/dev/null | cut -d= -f2),8001)
 
 .PHONY: install dev db migrate migration test lint dev-backend dev-frontend import \
-	prod prod-logs backup import-prod deploy backup-pull app
+	prod prod-logs backup import-prod deploy backup-pull app demo
 
 ## Installe tout : .env, venv Python, dépendances back et front.
 install: .env
@@ -49,12 +49,23 @@ lint:
 app:
 	bash desktop/build_app.sh
 
+## Démonstration : base séparée remplie de données fictives, servie sur http://localhost:5190
+## (connexion demo@example.com / demo-password). La base de travail n'est jamais touchée.
+DEMO_ENV := DATABASE_URL=$(shell grep -E '^DATABASE_URL=' .env 2>/dev/null | cut -d= -f2- | sed -E 's,/[^/]+$$,/crm_rive_demo,') \
+	ADMIN_EMAIL=demo@example.com ADMIN_PASSWORD=demo-password
+demo: db
+	docker compose exec -T db sh -c 'createdb -U "$$POSTGRES_USER" crm_rive_demo 2>/dev/null || true'
+	cd backend && $(DEMO_ENV) .venv/bin/alembic upgrade head
+	cd backend && $(DEMO_ENV) .venv/bin/python -m app.scripts.seed_demo
+	cd frontend && npm run build
+	$(DEMO_ENV) backend/.venv/bin/uvicorn server:app --app-dir desktop --port 5190
+
 ## Import du stock : make import f=import/stock_initial.csv (ajouter appliquer=1 pour écrire)
 import: db migrate
 	cd backend && .venv/bin/python -m app.scripts.import_stock "$(abspath $(f))" $(if $(appliquer),--appliquer,)
 
 # ---------------------------------------------------------------------------
-# Production (voir docs/deploiement.md)
+# Production (voir docs/deployment.md)
 # ---------------------------------------------------------------------------
 PROD := docker compose -f docker-compose.prod.yml
 

@@ -1,6 +1,6 @@
 """Registre des objets achetés : une ligne par pièce, numérotée sans trou, annulations comprises.
 
-Contenu choisi par l'utilisateur : lieu d'achat, prix, vendeur et téléphone
+Contenu du registre (voir docs/business-rules.md) : lieu d'achat, prix, vendeur et téléphone
 s'ils sont connus, justificatifs. Aucune ligne ne disparaît : une pièce annulée garde sa ligne
 avec la mention d'annulation.
 """
